@@ -52,8 +52,17 @@ button.addEventListener("click", async () => {
   if (resp.status == 404) {
     output.value = "Not Found";
   } else {
-    const content = await resp.text();
-    output.value = convert(content);
+    let content = convert(await resp.text());
+    try {
+      const desc = (await fetch(url.replace("story", "story/%5Buc%5Dinfo"))
+        .then(
+          (r) => r.text(),
+        )).trim().replace(/\n/g, "<br/>");
+      content = content.replace("Story head|", `Story head|${desc}`);
+    } catch {
+      // do nothing
+    }
+    output.value = content;
   }
   button.disabled = false;
 });
